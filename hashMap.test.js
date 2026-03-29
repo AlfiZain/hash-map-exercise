@@ -336,4 +336,66 @@ describe('Hash Map', () => {
       expect(map.entries()).toEqual([]);
     });
   });
+
+  describe('resize & load factor', () => {
+    it('triggers resize when load factor threshold is exceeded', () => {
+      const initialCapacity = map.capacity;
+
+      for (let i = 0; i < 13; i++) {
+        map.set(`key${i}`, i);
+      }
+
+      expect(map.capacity).toBe(initialCapacity * 2);
+    });
+
+    it('keeps all existing entries after resize', () => {
+      for (let i = 0; i < 13; i++) {
+        map.set(`key${i}`, i);
+      }
+
+      for (let i = 0; i < 13; i++) {
+        expect(map.get(`key${i}`)).toBe(i);
+      }
+    });
+
+    it('maintains correct length after resize', () => {
+      for (let i = 0; i < 13; i++) {
+        map.set(`key${i}`, i);
+      }
+
+      expect(map.length()).toBe(13);
+    });
+
+    it('does not duplicate entries after resize', () => {
+      for (let i = 0; i < 13; i++) {
+        map.set(`key${i}`, i);
+      }
+
+      const keys = map.keys();
+
+      expect(keys.length).toBe(13);
+    });
+
+    it('rehashes keys correctly into new buckets', () => {
+      for (let i = 0; i < 13; i++) {
+        map.set(`key${i}`, i);
+      }
+
+      const index = map.hash('key1');
+
+      expect(map.buckets[index]).toBeDefined();
+      expect(map.get('key1')).toBe(1);
+    });
+
+    it('can continue inserting after resize', () => {
+      for (let i = 0; i < 13; i++) {
+        map.set(`key${i}`, i);
+      }
+
+      map.set('newKey', 999);
+
+      expect(map.get('newKey')).toBe(999);
+      expect(map.length()).toBe(14);
+    });
+  });
 });

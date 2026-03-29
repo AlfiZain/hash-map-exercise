@@ -2,9 +2,9 @@ import { LinkedList } from './linkedList';
 
 export class HashMap {
   constructor() {
-    this.buckets = new Array(16);
     this.loadFactor = 0.75;
     this.capacity = 16;
+    this.buckets = new Array(this.capacity);
   }
 
   hash(key) {
@@ -28,6 +28,8 @@ export class HashMap {
     }
 
     this.buckets[index].set(key, value);
+
+    if (this.isOverload()) this.resize();
   }
 
   get(key) {
@@ -74,5 +76,26 @@ export class HashMap {
     return this.buckets.flatMap((bucket) => bucket.entries());
   }
 
-  isOverload() {}
+  isOverload() {
+    const length = this.length();
+    const threshold = Math.floor(this.loadFactor * this.capacity);
+
+    if (length >= threshold) return true;
+
+    return false;
+  }
+
+  resize() {
+    const oldBucket = this.buckets;
+    this.capacity *= 2;
+    this.buckets = new Array(this.capacity);
+
+    for (let bucket of oldBucket) {
+      if (!bucket) continue;
+
+      for (let [key, value] of bucket.entries()) {
+        this.set(key, value);
+      }
+    }
+  }
 }
